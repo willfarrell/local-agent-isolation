@@ -533,6 +533,8 @@ are on `PATH` in all of them. `tools/Dockerfile` has the pinned versions.
 | `sqlite3` | the databases agents and harnesses keep |
 | `rg`, `fd` | search |
 | `rustc`, `cargo` | build and test Rust repos |
+| `python3` | Alpine's, for TokenEconomizer and Python repos |
+| `te` | TokenEconomizer's command line, see [TokenEconomizer](#tokeneconomizer) |
 | `tini` | init for every entrypoint |
 | `context-mode` | the MCP server every harness names |
 
@@ -580,6 +582,41 @@ differs from the other harnesses:
 
 `~/.hermes/config.yaml` is `settings.hermes.yaml`, read-only, so
 `hermes setup` and `hermes model` cannot save. Set the model in the file.
+
+### TokenEconomizer
+
+[TokenEconomizer](https://github.com/microsoft/TokenEconomizer) cuts what
+Claude, Codex, Copilot and pi spend in repos you work in often. It learns
+facts about the repo, leaves out tools that go unused, and redirects a turn
+stuck in a failing loop. Its README has the details and settings.
+
+The `tools` base clones `TOKENECONOMIZER_VERSION`, fails unless it is
+`TOKENECONOMIZER_COMMIT`, and ships it in `/opt/tokeneconomizer`. Each
+harness turns it on for its own agent, with nothing installed in the home:
+
+| Harness | How it loads |
+|---|---|
+| claude | `CLAUDE_CODE_PLUGIN_DIRS`, as `--plugin-dir` would |
+| codex | `/etc/codex/hooks.json`. Codex runs that system layer's hooks without asking, and still asks before any other hooks |
+| copilot | `--plugin-dir`, added by the `copilot` wrapper |
+| pi | an extension in `~/.pi/agent/extensions` |
+
+Gemini, Hermes, Kiro and OpenCode do not have it. Hermes and OpenCode support
+came after the pinned release.
+
+What it learns lives in the repo, in `.agents/tokeneconomizer`, which the
+launchers and compose pass as `TOKENECONOMIZER_HOME`. So it carries from run
+to run in that repo and never reaches another. Keep it out of git, for
+example with `.agents/tokeneconomizer/` in `~/.config/git/ignore`.
+
+Tool pruning writes the agent's project settings. A run mounts `.claude`
+read-only, so Claude's deny list stays a proposal. Codex's goes to
+`.codex/config.toml`, which is read-only only when the repo already has
+`.codex`, and Copilot's to `.github/copilot/settings.local.json`. TokenEconomizer
+lists the files it creates in `.git/info/exclude`, and `-0` asks before
+running when a `.codex` appeared.
+`te status` in the repo shows what it learned and what your sessions cost,
+and `TE_DISABLE=1` turns it off for a run.
 
 ## Troubleshooting
 

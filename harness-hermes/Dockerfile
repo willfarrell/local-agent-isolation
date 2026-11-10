@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
 # check=error=true
 
-ARG HERMES_VERSION=v0.22.5
-ARG HERMES_COMMIT=bf0203a794a07aac3ff764972ab9087baa4e4f4e
+ARG HERMES_VERSION=v0.22.7
+ARG HERMES_COMMIT=b200f5bc60e31588ba2cb60e288029c4a54ba5fa
 # Hermes 0.22+ runs on Python 3.14 only (its lock covers nothing older); uv supplies a checksummed musl build.
 ARG PYTHON_VERSION=3.14
 

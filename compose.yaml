@@ -192,6 +192,8 @@ services:
       GITHUB_TOKEN: ${PAPERCLIP_GITHUB_TOKEN:-}
       GEMINI_API_KEY:
       GOOGLE_API_KEY:
+      # What TokenEconomizer learns, kept in the workspace, as the launchers do.
+      TOKENECONOMIZER_HOME: ${AGENTS_WORKSPACE_IN}/.agents/tokeneconomizer
     volumes:
       - ${HOME:-${USERPROFILE}}/.agents:/.agents:ro
       - paperclip-home:/home
@@ -236,6 +238,7 @@ services:
       GITHUB_TOKEN: ${T3CODE_GITHUB_TOKEN:-}
       GEMINI_API_KEY:
       GOOGLE_API_KEY:
+      TOKENECONOMIZER_HOME: ${AGENTS_WORKSPACE_IN}/.agents/tokeneconomizer
     volumes:
       - ${HOME:-${USERPROFILE}}/.agents:/.agents:ro
       - t3code-home:/home

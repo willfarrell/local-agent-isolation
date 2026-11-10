@@ -74,6 +74,7 @@ the Dockerfile named:
 | `T3CODE_VERSION` and `T3CODE_COMMIT`, together | `t3code/Dockerfile` |
 | `HERDR_VERSION` and the sha256 for each arch | `herdr/Dockerfile` |
 | `KIRO_VERSION` and the sha256 for each arch | `harness-kiro/Dockerfile` |
+| `TOKENECONOMIZER_VERSION` and `TOKENECONOMIZER_COMMIT`, together | `tools/Dockerfile` |
 | apk pins | every Dockerfile |
 | `OLLAMA_VERSION` | `local-system-2/Dockerfile` |
 | `COREPACK_VERSION` and `COREPACK_INTEGRITY`, together | `t3code/Dockerfile` |

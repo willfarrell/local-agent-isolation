@@ -119,6 +119,8 @@ harness() {
   # hook path ($HOME/.agents/hooks/...) resolves here and on the host.
   # TERM/COLORTERM: docker -t otherwise sets TERM=xterm, and the TUIs drop to 16 colours.
   # Credentials are exported in a subshell and named with -e, so no value lands in docker's argv.
+  # TokenEconomizer keeps what it learns in the repo's .agents/tokeneconomizer, so it
+  # carries from run to run in this repo and never reaches another.
   #
   # A network of the run's own, not one shared by every run: on a shared one each
   # harness container could reach the others, and through them other repos. The
@@ -148,6 +150,7 @@ harness() {
       -e TERM -e COLORTERM \
       -e ANTHROPIC_API_KEY -e CLAUDE_CODE_OAUTH_TOKEN -e OPENAI_API_KEY \
       -e GEMINI_API_KEY -e GOOGLE_API_KEY -e KIRO_API_KEY \
+      -e "TOKENECONOMIZER_HOME=$repo/.agents/tokeneconomizer" \
       $passed \
       -v "$HOME/.agents:/.agents:ro" \
       -v "$repo:$repo" \

@@ -38,7 +38,7 @@ USER 0:0
 # ncurses is terminfo for the TUI; openssh-client is a virtual provider, so pin the real package.
 RUN apk add --no-cache \
       ncurses=6.6_p20260516-r0 \
-      openssh-client-default=10.3_p1-r1
+      openssh-client-default=10.3_p1-r2
 
 COPY --from=build /herdr /usr/local/bin/herdr
 # Each harness has its install in /opt/<name>, its CLI in /usr/local/bin and its home links, logins and keeps in /etc/agents.
@@ -48,6 +48,7 @@ COPY --from=harness-claude-code --chown=root:root /etc/agents/ /etc/agents/
 COPY --from=harness-codex       --chown=root:root /opt/codex /opt/codex
 COPY --from=harness-codex       --chown=root:root /usr/local/bin/ /usr/local/bin/
 COPY --from=harness-codex       --chown=root:root /etc/agents/ /etc/agents/
+COPY --from=harness-codex       --chown=root:root /etc/codex/ /etc/codex/
 COPY --from=harness-copilot     --chown=root:root /opt/copilot /opt/copilot
 COPY --from=harness-copilot     --chown=root:root /usr/local/bin/ /usr/local/bin/
 COPY --from=harness-copilot     --chown=root:root /etc/agents/ /etc/agents/
@@ -71,6 +72,8 @@ EOF
 # The harness images' ENV other than links and PATH, which come from the copies above.
 ENV USE_BUILTIN_RIPGREP=0 \
     CLAUDE_CODE_SANDBOXED=1 \
+    CLAUDE_CODE_FORK_SUBAGENT=0 \
+    CLAUDE_CODE_PLUGIN_DIRS=/opt/tokeneconomizer/plugin \
     DISABLE_AUTOUPDATER=1 \
     GEMINI_CLI_TRUST_WORKSPACE=true \
     PI_TELEMETRY=0 \

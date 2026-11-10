@@ -1,6 +1,9 @@
 # syntax=docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
 # check=error=true
 
+ARG TOKENECONOMIZER_VERSION=v0.1.0
+ARG TOKENECONOMIZER_COMMIT=ec8ff5ec7ed5924520ee71b705a920ee64fe2918
+
 # MCP servers every harness names in its settings.*; --ignore-scripts is safe because node:sqlite replaces better-sqlite3 (checked below).
 # Installed under lib/ so the package keeps the global-install path settings.pi.json names.
 FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:ae8e1c19d56886270987e99b3cfcef13a919f0655b376ae322bc64ada76f88cd AS mcp
@@ -24,6 +27,21 @@ RUN uv python install 3.13 \
  && uv sync --locked --no-build --no-dev --python 3.13 \
  && /opt/az/venv/bin/az version >/dev/null
 
+# TokenEconomizer (https://github.com/microsoft/TokenEconomizer): hooks that cut Claude, Codex, Copilot and pi
+# spend, standard-library Python. Only the plugin and its package ship; plugin/lib/tokeneconomizer is a relative
+# link to the package, which the plugin's bootstrap finds. Each harness image turns it on for its agent.
+# A tag can move, so the commit is checked as well.
+FROM --platform=$BUILDPLATFORM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS tokeneconomizer
+ARG TOKENECONOMIZER_VERSION
+ARG TOKENECONOMIZER_COMMIT
+RUN apk add --no-cache \
+      git=2.54.0-r0
+RUN git clone --quiet --depth 1 --branch "${TOKENECONOMIZER_VERSION}" https://github.com/microsoft/TokenEconomizer.git /src \
+ && test "$(git -C /src rev-parse HEAD)" = "${TOKENECONOMIZER_COMMIT}" \
+ && mkdir /opt/tokeneconomizer \
+ && cp -a /src/plugin /src/tokeneconomizer /src/LICENSE /opt/tokeneconomizer/ \
+ && test -f /opt/tokeneconomizer/plugin/lib/tokeneconomizer/plugin/hook.py
+
 # safe.directory '*': repos are host-owned bind mounts at arbitrary host paths. The home dirs are the parents of
 # the launchers' session mounts: docker creates a missing parent root-owned, and the harness could not write its login there.
 # /logins is 1000-owned so a new login store volume, populated from it, is writable by agents-logins-save.
@@ -42,6 +60,7 @@ RUN apk add --no-cache \
       libstdc++=15.2.0-r5 \
       nodejs-current=26.12.1-r0 \
       npm=11.12.1-r0 \
+      python3=3.14.10-r1 \
       ripgrep=15.1.0-r0 \
       rust=1.96.1-r0 \
       sqlite=3.53.4-r0 \
@@ -56,10 +75,20 @@ RUN apk add --no-cache \
 
 COPY --from=mcp --chown=root:root /opt/mcp /opt/mcp
 COPY --from=az --chown=root:root /opt/az /opt/az
+COPY --from=tokeneconomizer --chown=root:root /opt/tokeneconomizer /opt/tokeneconomizer
 # context-mode needs FTS5 in node:sqlite, else it falls back to a better-sqlite3 shipped without its binding.
+# TokenEconomizer is byte-compiled here, as uid 1000 cannot write beside a read-only /opt.
 RUN ln -s /opt/az/venv/bin/az /usr/local/bin/az \
  && ln -s /opt/mcp/lib/node_modules/.bin/context-mode /usr/local/bin/context-mode \
- && node -e "new (require('node:sqlite').DatabaseSync)(':memory:').exec('create virtual table t using fts5(x)')"
+ && node -e "new (require('node:sqlite').DatabaseSync)(':memory:').exec('create virtual table t using fts5(x)')" \
+ && python3 -m compileall -q /opt/tokeneconomizer/tokeneconomizer
+
+# `te status` and the rest, from a terminal. A wrapper, not a link: te finds its bootstrap next to itself.
+# Its state is $TOKENECONOMIZER_HOME, which the launchers set to the repo's .agents/tokeneconomizer.
+COPY --chmod=0755 <<'EOF' /usr/local/bin/te
+#!/bin/sh
+exec /opt/tokeneconomizer/plugin/scripts/te "$@"
+EOF
 
 # Each image adds its home links (src=dst, dst relative to $HOME) to links.d, its login paths to logins.d (globs
 # relative to $HOME: files, or folders copied whole) and the home paths it keeps to keep.d: one case pattern per

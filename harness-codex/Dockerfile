@@ -14,7 +14,15 @@ FROM tools AS runtime
 USER 0:0
 
 COPY --from=build --chown=root:root /opt/codex /opt/codex
-RUN ln -s /opt/codex/node_modules/.bin/codex /usr/local/bin/codex
+# TokenEconomizer's hooks (tools/Dockerfile) in the system layer, /etc/codex, next to its config.toml. Codex runs
+# that layer's hooks as managed ones, with no trust entry in the user's read-only config.toml; hooks from anywhere
+# else stay trust-gated. Its plugin root, set only for an installed plugin, is written in as a fixed path.
+RUN ln -s /opt/codex/node_modules/.bin/codex /usr/local/bin/codex \
+ && mkdir /etc/codex \
+ && : > /etc/codex/config.toml \
+ && jq 'del(.. | objects | .commandWindows) | (.. | objects | select(has("command")) | .command) |= sub("\\$\\{PLUGIN_ROOT:-\\$CLAUDE_PLUGIN_ROOT\\}"; "/opt/tokeneconomizer/plugin")' \
+      /opt/tokeneconomizer/plugin/hooks/codex-hooks.json > /etc/codex/hooks.json \
+ && ! grep -q PLUGIN_ROOT /etc/codex/hooks.json
 
 COPY <<'EOF' /etc/agents/links.d/harness-codex
 /.agents/INSTRUCTIONS.md=.codex/AGENTS.md

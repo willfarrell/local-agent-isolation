@@ -23,10 +23,11 @@ USER 0:0
 
 COPY --from=build --chown=root:root /opt/copilot-app /opt/copilot
 
-# Replaces the published `copilot` bin, which is the broken SEA.
+# Replaces the published `copilot` bin, which is the broken SEA. --plugin-dir loads TokenEconomizer
+# (tools/Dockerfile) without an install, which would be kept in the login's config.json; every subcommand takes it.
 COPY --chmod=0755 <<'EOF' /usr/local/bin/copilot
 #!/bin/sh
-exec node /opt/copilot/index.js "$@"
+exec node /opt/copilot/index.js --plugin-dir /opt/tokeneconomizer/plugin "$@"
 EOF
 
 COPY <<'EOF' /etc/agents/links.d/harness-copilot

@@ -3,5 +3,22 @@
   "private": true,
   "dependencies": {
     "paperclipai": "2026.1023.0"
+  },
+  "overrides": {
+    "better-auth": "1.7.16",
+    "@better-auth/core": "1.7.16",
+    "@better-auth/drizzle-adapter": "1.7.16",
+    "@better-auth/kysely-adapter": "1.7.16",
+    "@better-auth/memory-adapter": "1.7.16",
+    "@better-auth/mongo-adapter": "1.7.16",
+    "@better-auth/prisma-adapter": "1.7.16",
+    "@better-auth/telemetry": "1.7.16",
+    "follow-redirects": "1.16.2",
+    "@vercel/cli-config": {
+      "zod": "4.6.7"
+    },
+    "svix": {
+      "uuid": "11.1.1"
+    }
   }
 }
