@@ -2,7 +2,7 @@
 # check=error=true
 
 # Never $BUILDPLATFORM: pip picks the musllinux wheel for the target arch.
-FROM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS build
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS build
 RUN apk add --no-cache \
       py3-pip=26.1.2-r0 \
       python3=3.14.10-r1
@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir --no-deps --only-binary=:all: --require-hashes \
       --target /opt/julia/site -r /tmp/requirements.txt
 
 # PyTorch has no musl build, so this runs upstream's ONNX export on alpine's onnxruntime.
-FROM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 RUN apk add --no-cache \
       ca-certificates=20261020-r0 \
       py3-numpy=2.4.6-r0 \
