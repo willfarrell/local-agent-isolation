@@ -2,6 +2,6 @@
   "name": "tools-mcp",
   "private": true,
   "dependencies": {
-    "context-mode": "1.0.169"
+    "context-mode": "2.2.3"
   }
 }
