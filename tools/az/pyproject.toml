@@ -3,7 +3,7 @@
 name = "tools-az"
 version = "0"
 requires-python = "==3.13.*"
-dependencies = ["azure-cli==2.92.0"]
+dependencies = ["azure-cli==2.93.0"]
 
 [tool.uv]
 package = false
