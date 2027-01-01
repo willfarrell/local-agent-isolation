@@ -4,7 +4,7 @@
 ARG KIRO_VERSION=2.33.1
 
 # Fetches and checksums only, so run it native on the builder; TARGETARCH still picks the asset.
-FROM --platform=$BUILDPLATFORM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS build
+FROM --platform=$BUILDPLATFORM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS build
 ARG KIRO_VERSION
 ARG TARGETARCH
 # -e is what enforces the checksum gate below; pipefail only covers a command appended after the pipe.

@@ -6,14 +6,14 @@ ARG TOKENECONOMIZER_COMMIT=ec8ff5ec7ed5924520ee71b705a920ee64fe2918
 
 # MCP servers every harness names in its settings.*; --ignore-scripts is safe because node:sqlite replaces better-sqlite3 (checked below).
 # Installed under lib/ so the package keeps the global-install path settings.pi.json names.
-FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:ae8e1c19d56886270987e99b3cfcef13a919f0655b376ae322bc64ada76f88cd AS mcp
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS mcp
 WORKDIR /opt/mcp/lib
 COPY mcp/package.json mcp/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 
 # Azure CLI is not packaged for alpine. uv supplies a checksummed musl Python 3.13 and installs az/uv.lock,
 # hash-checked, wheels only (--no-build). Never $BUILDPLATFORM: wheels are arch- and libc-specific.
-FROM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS az
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS az
 RUN apk add --no-cache \
       uv=0.11.19-r1
 ENV UV_PYTHON_INSTALL_DIR=/opt/az/python \
@@ -31,7 +31,7 @@ RUN uv python install 3.13 \
 # spend, standard-library Python. Only the plugin and its package ship; plugin/lib/tokeneconomizer is a relative
 # link to the package, which the plugin's bootstrap finds. Each harness image turns it on for its agent.
 # A tag can move, so the commit is checked as well.
-FROM --platform=$BUILDPLATFORM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS tokeneconomizer
+FROM --platform=$BUILDPLATFORM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS tokeneconomizer
 ARG TOKENECONOMIZER_VERSION
 ARG TOKENECONOMIZER_COMMIT
 RUN apk add --no-cache \
@@ -45,7 +45,7 @@ RUN git clone --quiet --depth 1 --branch "${TOKENECONOMIZER_VERSION}" https://gi
 # safe.directory '*': repos are host-owned bind mounts at arbitrary host paths. The home dirs are the parents of
 # the launchers' session mounts: docker creates a missing parent root-owned, and the harness could not write its login there.
 # /logins is 1000-owned so a new login store volume, populated from it, is writable by agents-logins-save.
-FROM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 RUN apk add --no-cache \
       aws-cli=2.34.63-r0 \
